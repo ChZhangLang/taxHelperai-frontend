@@ -29,9 +29,8 @@
       <el-form-item label="专项附加扣除">
         <div class="deduction-display">
           <span class="deduction-amount">¥{{ currentDeductionAmount.toFixed(2) }}</span>
-          <el-button type="primary" link @click="goToDeduction">去设置</el-button>
         </div>
-        <div class="deduction-tip">自动从专项附加扣除模块获取</div>
+        <div class="deduction-tip">数据从专项附加扣除模块获取</div>
       </el-form-item>
       
       <el-form-item label="其他扣除" prop="otherDeduction">
@@ -113,7 +112,7 @@ const fetchDeductionAmount = async () => {
 
 // 跳转到专项附加扣除设置页面
 const goToDeduction = () => {
-  router.push('/tax/deduction')
+  router.push('/special-deduction')
 }
 
 // 页面加载时获取专项附加扣除总额

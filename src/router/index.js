@@ -45,14 +45,18 @@ const routes = [
         name: 'MonthlyTax',
         component: () => import('../views/tax/MonthlyTax.vue'),
         meta: { title: '月度汇算' }
-      },
+      }
+    ]
+  },
+  {
+    path: '/special-deduction',
+    name: 'SpecialDeduction',
+    component: () => import('../components/Layout.vue'),
+    meta: { title: '专项附加扣除' },
+    children: [
       {
-        path: 'deduction',
-        name: 'SpecialDeduction',
-        component: () => import('../views/specialDeduction/SpecialDeduction.vue'),
-        meta: {
-          title: '专项附加扣除'
-        }
+        path: '',
+        component: () => import('../views/specialDeduction/SpecialDeduction.vue')
       }
     ]
   },

@@ -19,6 +19,10 @@
             <el-icon><Operation /></el-icon>
             <span>办税模块</span>
           </el-menu-item>
+          <el-menu-item index="/special-deduction">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>专项附加扣除</span>
+          </el-menu-item>
           <el-menu-item index="/taxRecord">
             <el-icon><DataAnalysis /></el-icon>
             <span>查税模块</span>
@@ -42,6 +46,10 @@
           <el-menu-item index="/tax">
             <el-icon><Operation /></el-icon>
             <span>办税模块</span>
+          </el-menu-item>
+          <el-menu-item index="/special-deduction">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>专项附加扣除</span>
           </el-menu-item>
           <el-menu-item index="/taxRecord">
             <el-icon><DataAnalysis /></el-icon>

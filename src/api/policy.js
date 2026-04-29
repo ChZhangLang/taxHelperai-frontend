@@ -29,5 +29,10 @@ export const policyApi = {
   // 删除政策
   deletePolicy: (id) => {
     return service.delete(`/policy/${id}`)
+  },
+
+  // 同步政策
+  syncPolicy: () => {
+    return service.post('/policy/sync')
   }
 }

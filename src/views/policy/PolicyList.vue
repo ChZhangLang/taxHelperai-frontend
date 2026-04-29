@@ -4,20 +4,25 @@
     <div class="search-bar">
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="政策类型">
-          <el-select v-model="searchForm.type" placeholder="请选择政策类型">
+          <el-select v-model="searchForm.type" placeholder="请选择政策类型" clearable>
+            <el-option label="全部" value="" />
             <el-option label="基础政策" value="1" />
             <el-option label="扣除标准" value="2" />
             <el-option label="申报流程" value="3" />
           </el-select>
         </el-form-item>
         <el-form-item label="关键词">
-          <el-input v-model="searchForm.keyword" placeholder="请输入政策标题" style="width: 300px" />
+          <el-input v-model="searchForm.keyword" placeholder="请输入政策标题" style="width: 300px" clearable />
         </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleSearch">搜索</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
-      <el-button v-if="isAdmin" type="primary" @click="handleAddPolicy">新增政策</el-button>
+      <div class="button-group">
+        <el-button v-if="isAdmin" type="success" @click="handleSyncPolicy" :loading="syncLoading">同步政策</el-button>
+        <el-button v-if="isAdmin" type="primary" @click="handleAddPolicy">新增政策</el-button>
+      </div>
     </div>
     
     <!-- 政策列表 -->
@@ -112,6 +117,7 @@ import { useUserStore } from '../../stores/user'
 const router = useRouter()
 const userStore = useUserStore()
 const loading = ref(false)
+const syncLoading = ref(false)
 const policyList = ref([])
 
 // 计算用户角色
@@ -189,6 +195,33 @@ const getPolicyList = async () => {
 const handleSearch = () => {
   pagination.value.currentPage = 1
   getPolicyList()
+}
+
+// 重置
+const handleReset = () => {
+  searchForm.value.type = ''
+  searchForm.value.keyword = ''
+  pagination.value.currentPage = 1
+  getPolicyList()
+}
+
+// 同步政策
+const handleSyncPolicy = async () => {
+  syncLoading.value = true
+  try {
+    const res = await policyApi.syncPolicy()
+    if (res.success) {
+      ElMessage.success(`同步成功，新增${res.inserted}条政策`)
+      getPolicyList()
+    } else {
+      ElMessage.error(res.message || '同步失败')
+    }
+  } catch (error) {
+    console.error('同步政策失败:', error)
+    ElMessage.error('同步失败')
+  } finally {
+    syncLoading.value = false
+  }
 }
 
 // 分页大小变化
@@ -285,6 +318,11 @@ const handleDeletePolicy = (id) => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+}
+
+.button-group {
+  display: flex;
+  gap: 10px;
 }
 
 .search-form {

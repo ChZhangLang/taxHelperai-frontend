@@ -14,9 +14,6 @@
         <el-tab-pane label="月度汇算" name="monthly">
           <MonthlyTax />
         </el-tab-pane>
-        <el-tab-pane label="专项附加扣除" name="deduction">
-          <SpecialDeduction />
-        </el-tab-pane>
       </el-tabs>
     </el-card>
   </div>
@@ -26,7 +23,6 @@
 import { ref } from 'vue'
 import AnnualTax from './AnnualTax.vue'
 import MonthlyTax from './MonthlyTax.vue'
-import SpecialDeduction from './SpecialDeduction.vue'
 
 const activeTab = ref('annual')
 </script>
