@@ -2,45 +2,56 @@
   <div class="tax-module">
     <div class="card-header">
       <h3>综合年度汇算</h3>
-      <p class="card-subtitle">根据年度收入和扣除情况，计算年度应纳税额</p>
     </div>
     
     <el-form
       ref="taxFormRef"
       :model="taxForm"
       :rules="taxRules"
-      label-width="140px"
+      label-width="100px"
       class="tax-form"
     >
-      <el-form-item label="年度" prop="year">
-        <el-select v-model="taxForm.year" placeholder="请选择年度">
-          <el-option v-for="year in years" :key="year" :label="year + '年'" :value="year" />
-        </el-select>
-      </el-form-item>
+      <el-row :gutter="15">
+        <el-col :span="6">
+          <el-form-item label="年度" prop="year">
+            <el-select v-model="taxForm.year" placeholder="选择年度" style="width: 100%">
+              <el-option v-for="year in years" :key="year" :label="year + '年'" :value="year" />
+            </el-select>
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="年度总收入" prop="totalIncome">
+            <el-input v-model.number="taxForm.totalIncome" type="number" placeholder="输入收入" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="五险一金" prop="insurance">
+            <el-input v-model.number="taxForm.insurance" type="number" placeholder="输入金额" />
+          </el-form-item>
+        </el-col>
+        <el-col :span="6">
+          <el-form-item label="其他扣除" prop="otherDeduction">
+            <el-input v-model.number="taxForm.otherDeduction" type="number" placeholder="输入金额" />
+          </el-form-item>
+        </el-col>
+      </el-row>
       
-      <el-form-item label="年度总收入" prop="totalIncome">
-        <el-input v-model.number="taxForm.totalIncome" type="number" placeholder="请输入年度总收入" />
-      </el-form-item>
-      
-      <el-form-item label="五险一金" prop="insurance">
-        <el-input v-model.number="taxForm.insurance" type="number" placeholder="请输入年度五险一金总额" />
-      </el-form-item>
-      
-      <el-form-item label="专项附加扣除">
-        <div class="deduction-display">
-          <span class="deduction-amount">¥{{ currentDeductionAmount.toFixed(2) }}</span>
-        </div>
-        <div class="deduction-tip">数据从专项附加扣除模块获取</div>
-      </el-form-item>
-      
-      <el-form-item label="其他扣除" prop="otherDeduction">
-        <el-input v-model.number="taxForm.otherDeduction" type="number" placeholder="请输入其他扣除总额" />
-      </el-form-item>
-      
-      <el-form-item>
-        <el-button type="primary" @click="calculateTax" :loading="loading">计算税额</el-button>
-        <el-button @click="resetForm">重置</el-button>
-      </el-form-item>
+      <el-row :gutter="15">
+        <el-col :span="8">
+          <el-form-item label="专项附加扣除">
+            <div class="deduction-display">
+              <span class="deduction-amount">¥{{ currentDeductionAmount.toFixed(2) }}</span>
+              <span class="deduction-tip">自动获取</span>
+            </div>
+          </el-form-item>
+        </el-col>
+        <el-col :span="16" class="button-col">
+          <el-form-item class="button-item">
+            <el-button type="primary" @click="calculateTax" :loading="loading">计算税额</el-button>
+            <el-button @click="resetForm">重置</el-button>
+          </el-form-item>
+        </el-col>
+      </el-row>
     </el-form>
     
     <!-- 计算结果 -->
@@ -219,41 +230,32 @@ const printResult = () => {
 
 <style scoped>
 .tax-module {
-  padding: 20px 0;
+  padding: 10px 0;
 }
 
 .card-header {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  margin-bottom: 20px;
+  margin-bottom: 12px;
 }
 
 .card-header h3 {
   margin: 0;
-  font-size: 18px;
+  font-size: 16px;
   font-weight: bold;
   color: #333;
 }
 
-.card-subtitle {
-  margin: 0;
-  font-size: 14px;
-  color: #666;
-}
-
-.tax-form {
-  width: 100%;
+.tax-form :deep(.el-form-item) {
+  margin-bottom: 12px;
 }
 
 .tax-result {
-  margin-top: 30px;
-  padding-top: 20px;
+  margin-top: 15px;
+  padding-top: 12px;
   border-top: 1px solid #e0e0e0;
 }
 
 .result-actions {
-  margin-top: 20px;
+  margin-top: 12px;
   display: flex;
   gap: 10px;
 }
@@ -261,7 +263,7 @@ const printResult = () => {
 .deduction-display {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .deduction-amount {
@@ -273,15 +275,18 @@ const printResult = () => {
 .deduction-tip {
   font-size: 12px;
   color: #999;
-  margin-top: 4px;
 }
 
-/* 响应式设计 */
+.button-col {
+  display: flex;
+  align-items: flex-end;
+}
+
+.button-item {
+  margin-bottom: 0 !important;
+}
+
 @media (max-width: 768px) {
-  .tax-form {
-    label-width: 100px;
-  }
-  
   .card-header h3 {
     font-size: 16px;
   }

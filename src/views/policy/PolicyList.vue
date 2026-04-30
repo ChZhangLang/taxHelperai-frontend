@@ -40,10 +40,10 @@
           {{ formatDate(scope.row.createTime) }}
         </template>
       </el-table-column>
-      <el-table-column label="操作" width="180">
+      <el-table-column label="操作" width="200">
         <template #default="scope">
           <el-button type="primary" size="small" @click="handleViewDetail(scope.row.id)">详情</el-button>
-          <el-button v-if="isAdmin" type="warning" size="small" @click="handleEditPolicy(scope.row)">编辑</el-button>
+          <el-button type="info" size="small" @click="handleAiSummary(scope.row)">智能解读</el-button>
           <el-button v-if="isAdmin" type="danger" size="small" @click="handleDeletePolicy(scope.row.id)">删除</el-button>
         </template>
       </el-table-column>
@@ -51,15 +51,54 @@
     
     <!-- 分页 -->
     <div class="pagination">
-      <el-pagination
-        v-model:current-page="pagination.currentPage"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="pagination.total"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+      <div class="pagination-info">
+        <span>当前第 {{ pagination.currentPage }} 页/共 {{ totalPages }} 页</span>
+      </div>
+      <div class="pagination-buttons">
+        <el-button 
+          size="small" 
+          :disabled="pagination.currentPage === 1"
+          @click="handleCurrentChange(1)"
+        >
+          首页
+        </el-button>
+        <el-button 
+          size="small" 
+          :disabled="pagination.currentPage === 1"
+          @click="handleCurrentChange(pagination.currentPage - 1)"
+        >
+          上一页
+        </el-button>
+        
+        <template v-for="page in displayPages" :key="page">
+          <el-button
+            v-if="page !== '...'"
+            :type="page === pagination.currentPage ? 'primary' : ''"
+            size="small"
+            @click="handleCurrentChange(page)"
+          >
+            {{ page }}
+          </el-button>
+          <el-button v-else disabled size="small">
+            {{ page }}
+          </el-button>
+        </template>
+
+        <el-button 
+          size="small" 
+          :disabled="pagination.currentPage === totalPages"
+          @click="handleCurrentChange(pagination.currentPage + 1)"
+        >
+          下一页
+        </el-button>
+        <el-button 
+          size="small" 
+          :disabled="pagination.currentPage === totalPages"
+          @click="handleCurrentChange(totalPages)"
+        >
+          末页
+        </el-button>
+      </div>
     </div>
     
     <!-- 新增/编辑政策弹窗 -->
@@ -101,6 +140,22 @@
           <el-button @click="dialogVisible = false">取消</el-button>
           <el-button type="primary" @click="handleSubmitPolicy">确定</el-button>
         </span>
+      </template>
+    </el-dialog>
+    
+    <!-- 智能解读弹窗 -->
+    <el-dialog
+      title="智能解读"
+      v-model="aiSummaryVisible"
+      width="700px"
+    >
+      <div class="ai-summary-content">
+        <div class="policy-title">{{ currentPolicyTitle }}</div>
+        <div class="summary-label">AI解读：</div>
+        <div class="summary-text">{{ currentAiSummary || '暂无AI解读内容' }}</div>
+      </div>
+      <template #footer>
+        <el-button @click="aiSummaryVisible = false">关闭</el-button>
       </template>
     </el-dialog>
   </div>
@@ -150,6 +205,58 @@ const policyForm = ref({
   createUser: ''
 })
 
+// 智能解读弹窗相关
+const aiSummaryVisible = ref(false)
+const currentPolicyTitle = ref('')
+const currentAiSummary = ref('')
+
+// 计算总页数
+const totalPages = computed(() => {
+  if (pagination.value.total === 0) return 1
+  return Math.ceil(pagination.value.total / pagination.value.pageSize)
+})
+
+// 计算显示的页码
+const displayPages = computed(() => {
+  const pages = []
+  const current = pagination.value.currentPage
+  const total = totalPages.value
+
+  if (total <= 7) {
+    // 总页数小于等于7，直接显示所有页码
+    for (let i = 1; i <= total; i++) {
+      pages.push(i)
+    }
+  } else {
+    // 总页数大于7，分情况显示
+    if (current <= 4) {
+      // 当前页在前面
+      for (let i = 1; i <= 5; i++) {
+        pages.push(i)
+      }
+      pages.push('...')
+      pages.push(total)
+    } else if (current >= total - 3) {
+      // 当前页在后面
+      pages.push(1)
+      pages.push('...')
+      for (let i = total - 4; i <= total; i++) {
+        pages.push(i)
+      }
+    } else {
+      // 当前页在中间
+      pages.push(1)
+      pages.push('...')
+      for (let i = current - 2; i <= current + 2; i++) {
+        pages.push(i)
+      }
+      pages.push('...')
+      pages.push(total)
+    }
+  }
+  return pages
+})
+
 // 表单验证规则
 const policyRules = ref({
   title: [
@@ -181,7 +288,6 @@ const getPolicyList = async () => {
       pageNum: pagination.value.currentPage,
       pageSize: pagination.value.pageSize
     })
-    // 后端返回MyBatis Plus的Page对象，字段名为records
     policyList.value = res.records || []
     pagination.value.total = res.total || 0
   } catch (error) {
@@ -231,8 +337,9 @@ const handleSizeChange = (size) => {
 }
 
 // 页码变化
-const handleCurrentChange = (current) => {
-  pagination.value.currentPage = current
+const handleCurrentChange = (page) => {
+  if (page < 1 || page > totalPages.value) return
+  pagination.value.currentPage = page
   getPolicyList()
 }
 
@@ -263,11 +370,9 @@ const handleSubmitPolicy = async () => {
     if (valid) {
       try {
         if (policyForm.value.id) {
-          // 编辑政策（假设后端提供了编辑接口）
           await policyApi.addPolicy(policyForm.value)
           ElMessage.success('编辑政策成功')
         } else {
-          // 新增政策
           await policyApi.addPolicy(policyForm.value)
           ElMessage.success('新增政策成功')
         }
@@ -303,6 +408,13 @@ const handleDeletePolicy = (id) => {
     }
   })
 }
+
+// 智能解读
+const handleAiSummary = (row) => {
+  currentPolicyTitle.value = row.title || ''
+  currentAiSummary.value = row.aiSummary || ''
+  aiSummaryVisible.value = true
+}
 </script>
 
 <style scoped>
@@ -333,12 +445,51 @@ const handleDeletePolicy = (id) => {
 .pagination {
   margin-top: 20px;
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pagination-info {
+  font-size: 14px;
+  color: #666;
+}
+
+.pagination-buttons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
 }
 
 .dialog-footer {
   width: 100%;
   display: flex;
   justify-content: flex-end;
+}
+
+.ai-summary-content {
+  padding: 20px;
+}
+
+.policy-title {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #eee;
+}
+
+.summary-label {
+  font-size: 16px;
+  font-weight: bold;
+  color: #409eff;
+  margin-bottom: 12px;
+}
+
+.summary-text {
+  font-size: 16px;
+  color: #666;
+  line-height: 2;
+  white-space: pre-wrap;
 }
 </style>
