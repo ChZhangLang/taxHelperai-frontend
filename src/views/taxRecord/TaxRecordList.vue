@@ -4,17 +4,29 @@
     <div class="filter-bar">
       <el-form :inline="true" :model="filterForm" class="filter-form">
         <el-form-item label="计算类型">
-          <el-select v-model="filterForm.type" placeholder="请选择计算类型" clearable>
+          <el-select v-model="filterForm.type" placeholder="请选择计算类型" clearable style="width: 120px">
             <el-option label="月薪计税" value="1" />
             <el-option label="年度汇算" value="2" />
           </el-select>
         </el-form-item>
+        <el-form-item label="年份">
+          <el-select v-model="filterForm.year" placeholder="全部年份" clearable style="width: 120px">
+            <el-option v-for="year in yearOptions" :key="year" :label="year + '年'" :value="year" />
+          </el-select>
+        </el-form-item>
+        <el-form-item label="月份">
+          <el-select v-model="filterForm.month" placeholder="全部月份" clearable style="width: 100px">
+            <el-option v-for="month in 12" :key="month" :label="month + '月'" :value="month" />
+          </el-select>
+        </el-form-item>
         <el-form-item>
           <el-button type="primary" @click="handleFilter">筛选</el-button>
+          <el-button @click="handleReset">重置</el-button>
         </el-form-item>
       </el-form>
       <div class="button-group">
         <el-button v-if="isAdmin" type="primary" @click="handleAddRecord">新增记录</el-button>
+        <el-button v-if="isAdmin" type="info" @click="goToAdmin">管理后台</el-button>
         <el-button type="success" @click="handleExportRecord" :loading="exportLoading" disabled>导出Excel</el-button>
       </div>
     </div>
@@ -114,7 +126,19 @@ const isAdmin = computed(() => {
 
 // 筛选表单
 const filterForm = ref({
-  type: ''
+  type: '',
+  year: null,
+  month: null
+})
+
+// 年份选项
+const yearOptions = computed(() => {
+  const currentYear = new Date().getFullYear()
+  const years = []
+  for (let i = currentYear; i >= currentYear - 5; i--) {
+    years.push(i)
+  }
+  return years
 })
 
 // 分页参数
@@ -156,10 +180,11 @@ const getTaxRecordList = async () => {
   try {
     const res = await taxRecordApi.getTaxRecordList({
       type: filterForm.value.type,
+      year: filterForm.value.year,
+      month: filterForm.value.month,
       pageNum: pagination.value.currentPage,
       pageSize: pagination.value.pageSize
     })
-    // 后端返回MyBatis Plus的Page对象，字段名为records
     taxRecordList.value = res.records || []
     pagination.value.total = res.total || 0
   } catch (error) {
@@ -173,6 +198,21 @@ const getTaxRecordList = async () => {
 const handleFilter = () => {
   pagination.value.currentPage = 1
   getTaxRecordList()
+}
+
+// 重置筛选
+const handleReset = () => {
+  filterForm.value = {
+    type: '',
+    year: null,
+    month: null
+  }
+  handleFilter()
+}
+
+// 跳转到管理员页面
+const goToAdmin = () => {
+  window.location.href = '/taxRecord/admin'
 }
 
 // 分页大小变化

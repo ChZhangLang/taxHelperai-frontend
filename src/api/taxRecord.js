@@ -1,17 +1,31 @@
 import service from './index'
 
-// 税收记录接口封装
 export const taxRecordApi = {
-  // 查询税收记录（当前用户）
   getTaxRecordList: (params) => {
     return service.post('/tax/record/my/page', {
       current: params.pageNum || 1,
       pageSize: params.pageSize || 10,
-      calcType: params.type ? parseInt(params.type) : null
+      calcType: params.type ? parseInt(params.type) : null,
+      year: params.year || null,
+      month: params.month || null
     })
   },
-  
-  // 计算个税并保存记录
+
+  getAdminTaxRecordList: (params) => {
+    return service.post('/tax/record/admin/page', {
+      current: params.pageNum || 1,
+      pageSize: params.pageSize || 10,
+      userId: params.userId || null,
+      calcType: params.type ? parseInt(params.type) : null,
+      year: params.year || null,
+      month: params.month || null
+    })
+  },
+
+  getTaxStats: () => {
+    return service.get('/tax/record/stats')
+  },
+
   addTaxRecord: (data) => {
     return service.post('/tax/calculate', {
       income: data.income,
@@ -20,14 +34,14 @@ export const taxRecordApi = {
       calcType: parseInt(data.calcType)
     })
   },
-  
-  // 删除税收记录（后端暂无此接口，预留）
+
   deleteTaxRecord: (id) => {
-    return Promise.resolve({ success: true })
+    return service.delete(`/tax/record/${id}`)
   },
-  
-  // 导出税收记录（后端暂无此接口，预留）
+
   exportTaxRecord: (params) => {
-    return Promise.resolve({ success: true })
+    return service.post('/tax/record/export', params || {}, {
+      responseType: 'blob'
+    })
   }
 }

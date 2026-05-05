@@ -62,13 +62,21 @@ const routes = [
   },
   {
     path: '/taxRecord',
-    name: 'TaxRecordList',
+    name: 'TaxRecord',
     component: () => import('../components/Layout.vue'),
-    meta: { title: '查税模块' },
+    meta: { title: '税收管理' },
     children: [
       {
         path: '',
-        component: () => import('../views/taxRecord/TaxRecordList.vue')
+        name: 'TaxRecordList',
+        component: () => import('../views/taxRecord/TaxRecordList.vue'),
+        meta: { title: '税收记录' }
+      },
+      {
+        path: 'admin',
+        name: 'TaxRecordAdmin',
+        component: () => import('../views/taxRecord/TaxRecordAdmin.vue'),
+        meta: { title: '税收管理', requiresAdmin: true }
       }
     ]
   },
@@ -121,20 +129,31 @@ const router = createRouter({
   routes
 })
 
-// 路由守卫
 router.beforeEach((to, from, next) => {
-  // 设置页面标题
   if (to.meta.title) {
     document.title = to.meta.title + ' - 税收管理后台'
   }
-  
-  // 检查是否需要登录
+
   const userInfo = localStorage.getItem('userInfo') || sessionStorage.getItem('userInfo')
   if (to.path !== '/login' && !userInfo) {
     next('/login')
-  } else {
-    next()
+    return
   }
+
+  if (to.meta.requiresAdmin) {
+    try {
+      const parsedUserInfo = JSON.parse(userInfo)
+      if (parsedUserInfo.userRole !== 'admin') {
+        next('/taxRecord')
+        return
+      }
+    } catch (e) {
+      next('/login')
+      return
+    }
+  }
+
+  next()
 })
 
 export default router
