@@ -1,6 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
-// 路由规则
 const routes = [
   {
     path: '/login',
@@ -32,19 +31,21 @@ const routes = [
     children: [
       {
         path: '',
-        component: () => import('../views/tax/TaxModule.vue')
-      },
-      {
-        path: 'annual',
-        name: 'AnnualTax',
-        component: () => import('../views/tax/AnnualTax.vue'),
-        meta: { title: '综合年度汇算' }
+        name: 'TaxModuleHome',
+        component: () => import('../views/tax/TaxModule.vue'),
+        meta: { title: '办税模块' }
       },
       {
         path: 'monthly',
         name: 'MonthlyTax',
         component: () => import('../views/tax/MonthlyTax.vue'),
-        meta: { title: '月度汇算' }
+        meta: { title: '月度预扣预缴' }
+      },
+      {
+        path: 'annual',
+        name: 'AnnualTax',
+        component: () => import('../views/tax/AnnualTax.vue'),
+        meta: { title: '年度汇算清缴' }
       }
     ]
   },
@@ -64,13 +65,13 @@ const routes = [
     path: '/taxRecord',
     name: 'TaxRecord',
     component: () => import('../components/Layout.vue'),
-    meta: { title: '税收管理' },
+    meta: { title: '税收记录' },
     children: [
       {
         path: '',
         name: 'TaxRecordList',
         component: () => import('../views/taxRecord/TaxRecordList.vue'),
-        meta: { title: '税收记录' }
+        meta: { title: '我的税收记录' }
       },
       {
         path: 'admin',
@@ -131,7 +132,7 @@ const router = createRouter({
 
 router.beforeEach((to, from, next) => {
   if (to.meta.title) {
-    document.title = to.meta.title + ' - 税收管理后台'
+    document.title = to.meta.title + ' - 税收管理系统'
   }
 
   const userInfo = localStorage.getItem('userInfo') || sessionStorage.getItem('userInfo')

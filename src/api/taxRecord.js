@@ -35,6 +35,25 @@ export const taxRecordApi = {
     })
   },
 
+  calculateMonthly: (data) => {
+    return service.post('/tax/calculate/monthly', {
+      year: data.year,
+      month: data.month,
+      income: data.income,
+      insurance: data.insurance || 0,
+      deduct: data.deduct || 0,
+      calcType: 1
+    })
+  },
+
+  getAnnualSettlement: (year) => {
+    return service.get(`/tax/settlement/${year}`)
+  },
+
+  getCumulativeData: (year) => {
+    return service.get('/tax/cumulative', { params: { year } })
+  },
+
   deleteTaxRecord: (id) => {
     return service.delete(`/tax/record/${id}`)
   },

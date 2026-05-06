@@ -1,26 +1,34 @@
 <template>
   <div class="tax-module">
-    <el-card shadow="hover">
+    <!-- 1. 月度预扣预缴 -->
+    <el-card shadow="hover" class="section-card">
       <template #header>
-        <div class="card-header">
-          <h3>办税模块</h3>
+        <div class="section-header">
+          <span class="section-number">1</span>
+          <h3>月度预扣预缴</h3>
         </div>
       </template>
       
-      <el-tabs v-model="activeTab" tab-position="left">
-        <el-tab-pane label="综合年度汇算" name="annual">
-          <AnnualTax />
-        </el-tab-pane>
-        <el-tab-pane label="月度汇算" name="monthly">
-          <MonthlyTax />
-        </el-tab-pane>
-      </el-tabs>
+      <MonthlyTax />
     </el-card>
     
-    <!-- 政策智能规则板块 -->
-    <el-card shadow="hover" class="rules-card">
+    <!-- 2. 年度汇算清缴 -->
+    <el-card shadow="hover" class="section-card">
       <template #header>
-        <div class="rules-header">
+        <div class="section-header">
+          <span class="section-number">2</span>
+          <h3>年度汇算清缴</h3>
+        </div>
+      </template>
+      
+      <AnnualTax />
+    </el-card>
+    
+    <!-- 3. 政策智能规则 -->
+    <el-card shadow="hover" class="section-card rules-card">
+      <template #header>
+        <div class="section-header">
+          <span class="section-number">3</span>
           <h3>政策智能规则</h3>
           <span class="rule-count">共 {{ policiesWithRules.length }} 条政策</span>
         </div>
@@ -68,7 +76,6 @@ import AnnualTax from './AnnualTax.vue'
 import MonthlyTax from './MonthlyTax.vue'
 import { policyApi } from '../../api/policy'
 
-const activeTab = ref('annual')
 const activeNames = ref([])
 const policyList = ref([])
 
@@ -115,39 +122,49 @@ onMounted(() => {
   padding: 10px;
 }
 
-.card-header {
+.section-card {
+  margin-bottom: 15px;
+}
+
+.section-card:last-child {
+  margin-bottom: 0;
+}
+
+.section-header {
   display: flex;
   align-items: center;
   padding: 0;
 }
 
-.card-header h3 {
+.section-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #409eff, #67c23a);
+  color: #fff;
+  font-size: 14px;
+  font-weight: bold;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.section-header h3 {
   margin: 0;
   font-size: 16px;
   font-weight: bold;
   color: #333333;
 }
 
-.rules-card {
-  margin-top: 10px;
-}
-
-.rules-header {
-  display: flex;
+.rules-card .section-header {
   justify-content: space-between;
-  align-items: center;
-}
-
-.rules-header h3 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: bold;
-  color: #333;
 }
 
 .rule-count {
   font-size: 14px;
   color: #999;
+  margin-left: auto;
 }
 
 .rules-list {
@@ -202,7 +219,7 @@ onMounted(() => {
     padding: 10px;
   }
   
-  .card-header h3 {
+  .section-header h3 {
     font-size: 16px;
   }
 }
