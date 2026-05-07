@@ -345,8 +345,10 @@ const getUserInfo = async () => {
   flex: 1;
   padding: 24px;
   overflow-y: auto;
+  overflow-x: hidden;
   background-color: #f5f7fa;
   transition: all 0.3s ease;
+  min-height: 0;
 }
 
 /* 管理员主题 */

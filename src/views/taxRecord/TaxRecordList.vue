@@ -1,67 +1,73 @@
 <template>
   <div class="tax-record-list">
-    <!-- 筛选栏 -->
-    <div class="filter-bar">
-      <el-form :inline="true" :model="filterForm" class="filter-form">
-        <el-form-item label="计算类型">
-          <el-select v-model="filterForm.type" placeholder="请选择计算类型" clearable style="width: 120px">
-            <el-option label="月薪计税" value="1" />
-            <el-option label="年度汇算" value="2" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="年份">
-          <el-select v-model="filterForm.year" placeholder="全部年份" clearable style="width: 120px">
-            <el-option v-for="year in yearOptions" :key="year" :label="year + '年'" :value="year" />
-          </el-select>
-        </el-form-item>
-        <el-form-item label="月份">
-          <el-select v-model="filterForm.month" placeholder="全部月份" clearable style="width: 100px">
-            <el-option v-for="month in 12" :key="month" :label="month + '月'" :value="month" />
-          </el-select>
-        </el-form-item>
-        <el-form-item>
-          <el-button type="primary" @click="handleFilter">筛选</el-button>
-          <el-button @click="handleReset">重置</el-button>
-        </el-form-item>
-      </el-form>
-      <div class="button-group">
-        <el-button v-if="isAdmin" type="primary" @click="handleAddRecord">新增记录</el-button>
-        <el-button v-if="isAdmin" type="info" @click="goToAdmin">管理后台</el-button>
-        <el-button type="success" @click="handleExportRecord" :loading="exportLoading" disabled>导出Excel</el-button>
+    <div class="content-wrapper">
+      <!-- 筛选栏 -->
+      <div class="filter-bar">
+        <el-form :inline="true" :model="filterForm" class="filter-form">
+          <el-form-item label="计算类型">
+            <el-select v-model="filterForm.type" placeholder="请选择计算类型" clearable style="width: 120px">
+              <el-option label="月薪计税" value="1" />
+              <el-option label="年度汇算" value="2" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="年份">
+            <el-select v-model="filterForm.year" placeholder="全部年份" clearable style="width: 120px">
+              <el-option v-for="year in yearOptions" :key="year" :label="year + '年'" :value="year" />
+            </el-select>
+          </el-form-item>
+          <el-form-item label="月份">
+            <el-select v-model="filterForm.month" placeholder="全部月份" clearable style="width: 100px">
+              <el-option v-for="month in 12" :key="month" :label="month + '月'" :value="month" />
+            </el-select>
+          </el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="handleFilter">筛选</el-button>
+            <el-button @click="handleReset">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <div class="button-group">
+          <el-button v-if="isAdmin" type="primary" @click="handleAddRecord">新增记录</el-button>
+          <el-button v-if="isAdmin" type="info" @click="goToAdmin">管理后台</el-button>
+          <el-button type="success" @click="handleExportRecord" :loading="exportLoading" disabled>导出Excel</el-button>
+        </div>
       </div>
-    </div>
-    
-    <!-- 税收记录列表 -->
-    <el-table
-      v-loading="loading"
-      :data="taxRecordList"
-      style="width: 100%"
-      border
-    >
-      <el-table-column prop="id" label="ID" width="80" />
-      <el-table-column prop="income" label="收入" width="120" />
-      <el-table-column prop="insurance" label="五险一金" width="120" />
-      <el-table-column prop="deduct" label="专项附加扣除" width="120" />
-      <el-table-column prop="taxAmount" label="应缴税额" width="120" />
-      <el-table-column prop="calcTypeName" label="计算类型" width="120" />
-      <el-table-column label="计税时间" width="180">
-        <template #default="scope">
-          {{ scope.row.taxYear }}年{{ scope.row.taxMonth.toString().padStart(2, '0') }}月
-        </template>
-      </el-table-column>
-    </el-table>
-    
-    <!-- 分页 -->
-    <div class="pagination">
-      <el-pagination
-        v-model:current-page="pagination.currentPage"
-        v-model:page-size="pagination.pageSize"
-        :page-sizes="[10, 20, 50, 100]"
-        layout="total, sizes, prev, pager, next, jumper"
-        :total="pagination.total"
-        @size-change="handleSizeChange"
-        @current-change="handleCurrentChange"
-      />
+      
+      <!-- 税收记录列表 -->
+      <div class="table-wrapper">
+        <el-table
+          v-loading="loading"
+          :data="taxRecordList"
+          style="width: 100%"
+          border
+          :fit="true"
+          table-layout="auto"
+        >
+          <el-table-column prop="id" label="ID" min-width="80" />
+          <el-table-column prop="income" label="收入" min-width="100" />
+          <el-table-column prop="insurance" label="五险一金" min-width="100" />
+          <el-table-column prop="deduct" label="专项附加扣除" min-width="120" />
+          <el-table-column prop="taxAmount" label="应缴税额" min-width="100" />
+          <el-table-column prop="calcTypeName" label="计算类型" min-width="100" />
+          <el-table-column label="计税时间" min-width="140">
+            <template #default="scope">
+              {{ scope.row.taxMonth === 0 ? scope.row.taxYear + '年度汇算' : scope.row.taxYear + '年' + scope.row.taxMonth.toString().padStart(2, '0') + '月' }}
+            </template>
+          </el-table-column>
+        </el-table>
+      </div>
+      
+      <!-- 分页组件 -->
+      <div class="pagination-wrapper">
+        <el-pagination
+          v-model:current-page="currentPage"
+          v-model:page-size="pageSize"
+          :page-sizes="[10, 20, 50, 100]"
+          layout="total, sizes, prev, pager, next, jumper"
+          :total="total"
+          @size-change="handleSizeChange"
+          @current-change="handleCurrentChange"
+        />
+      </div>
     </div>
     
     <!-- 新增记录弹窗 -->
@@ -137,11 +143,9 @@ const yearOptions = computed(() => {
 })
 
 // 分页参数
-const pagination = ref({
-  currentPage: 1,
-  pageSize: 10,
-  total: 0
-})
+const currentPage = ref(1)
+const pageSize = ref(10)
+const total = ref(0)
 
 // 弹窗相关
 const dialogVisible = ref(false)
@@ -177,11 +181,17 @@ const getTaxRecordList = async () => {
       type: filterForm.value.type,
       year: filterForm.value.year,
       month: filterForm.value.month,
-      pageNum: pagination.value.currentPage,
-      pageSize: pagination.value.pageSize
+      pageNum: currentPage.value,
+      pageSize: pageSize.value
     })
-    taxRecordList.value = res.records || []
-    pagination.value.total = res.total || 0
+    
+    if (res.data) {
+      taxRecordList.value = res.data.records || res.data.list || []
+      total.value = res.data.total !== undefined ? Number(res.data.total) : 0
+    } else {
+      taxRecordList.value = res.records || res.list || []
+      total.value = res.total !== undefined ? Number(res.total) : 0
+    }
   } catch (error) {
     console.error('获取税收记录列表失败:', error)
   } finally {
@@ -191,7 +201,7 @@ const getTaxRecordList = async () => {
 
 // 筛选
 const handleFilter = () => {
-  pagination.value.currentPage = 1
+  currentPage.value = 1
   getTaxRecordList()
 }
 
@@ -212,13 +222,14 @@ const goToAdmin = () => {
 
 // 分页大小变化
 const handleSizeChange = (size) => {
-  pagination.value.pageSize = size
+  pageSize.value = size
+  currentPage.value = 1
   getTaxRecordList()
 }
 
 // 页码变化
 const handleCurrentChange = (current) => {
-  pagination.value.currentPage = current
+  currentPage.value = current
   getTaxRecordList()
 }
 
@@ -296,6 +307,13 @@ const handleExportRecord = async () => {
   padding: 20px;
   border-radius: 4px;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+  overflow: visible;
+}
+
+.content-wrapper {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
 }
 
 .filter-bar {
@@ -303,11 +321,15 @@ const handleExportRecord = async () => {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .filter-form {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .button-group {
@@ -315,10 +337,23 @@ const handleExportRecord = async () => {
   gap: 10px;
 }
 
-.pagination {
+.table-wrapper {
+  flex: 1;
+  min-height: 0;
+}
+
+.pagination-wrapper {
   margin-top: 20px;
+  padding-top: 15px;
+  padding-bottom: 15px;
+  border-top: 1px solid #ebeef5;
   display: flex;
   justify-content: flex-end;
+  background-color: #fff;
+  min-height: 60px;
+  align-items: center;
+  visibility: visible !important;
+  opacity: 1 !important;
 }
 
 .dialog-footer {
