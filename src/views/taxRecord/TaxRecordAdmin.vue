@@ -50,9 +50,9 @@
         <el-table-column prop="deduct" label="专项附加扣除" width="120" />
         <el-table-column prop="taxAmount" label="应缴税额" width="120" />
         <el-table-column prop="calcTypeName" label="计算类型" width="120" />
-        <el-table-column prop="calcTime" label="计算时间" width="180">
+        <el-table-column label="计税时间" width="180">
           <template #default="scope">
-            {{ formatDate(scope.row.calcTime) }}
+            {{ scope.row.taxYear }}年{{ scope.row.taxMonth.toString().padStart(2, '0') }}月
           </template>
         </el-table-column>
         <el-table-column label="操作" width="100">
