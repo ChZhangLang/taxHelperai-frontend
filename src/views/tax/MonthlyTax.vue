@@ -94,7 +94,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { taxRecordApi } from '../../api/taxRecord'
-import { specialDeductionApi } from '../../api/specialDeduction'
+import taxSpecialDeductApi from '../../api/taxSpecialDeduct'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
@@ -155,7 +155,7 @@ const fetchCumulativeData = async () => {
 
 const fetchDeductionAmount = async () => {
   try {
-    const res = await specialDeductionApi.getCurrentDeductionAmount()
+    const res = await taxSpecialDeductApi.getDeductAmount(taxForm.value.year, taxForm.value.month)
     currentDeductionAmount.value = res || 0
   } catch (error) {
     currentDeductionAmount.value = 0
@@ -163,10 +163,12 @@ const fetchDeductionAmount = async () => {
 }
 
 watch(() => taxForm.value.year, () => {
+  fetchDeductionAmount()
   fetchCumulativeData()
 })
 
 watch(() => taxForm.value.month, () => {
+  fetchDeductionAmount()
   fetchCumulativeData()
 })
 
