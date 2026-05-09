@@ -27,6 +27,10 @@
             <el-icon><DataAnalysis /></el-icon>
             <span>查税模块</span>
           </el-menu-item>
+          <el-menu-item index="/analysis">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>数据分析中心</span>
+          </el-menu-item>
           <el-menu-item index="/policy">
             <el-icon><Document /></el-icon>
             <span>公众服务</span>
@@ -62,6 +66,18 @@
           <el-menu-item index="/guide">
             <el-icon><List /></el-icon>
             <span>申报指引</span>
+          </el-menu-item>
+          <el-menu-item index="/admin/dashboard">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>数据大屏</span>
+          </el-menu-item>
+          <el-menu-item index="/admin/income-analysis">
+            <el-icon><PieChart /></el-icon>
+            <span>收入分析</span>
+          </el-menu-item>
+          <el-menu-item index="/admin/behavior-analysis">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>行为分析</span>
           </el-menu-item>
         </template>
       </el-menu>
@@ -105,7 +121,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Document, List, DataAnalysis, User, UserFilled, ArrowDown, Menu, Operation } from '@element-plus/icons-vue'
+import { Document, List, DataAnalysis, User, UserFilled, ArrowDown, Menu, Operation, PieChart } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 import { userApi } from '../api/user'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -415,7 +431,7 @@ const getUserInfo = async () => {
 }
 
 .content::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: #c1c1c1c;
   border-radius: 4px;
 }
 

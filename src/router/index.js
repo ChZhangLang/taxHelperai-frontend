@@ -122,6 +122,62 @@ const routes = [
         component: () => import('../views/admin/UserManagement.vue')
       }
     ]
+  },
+  {
+    path: '/analysis',
+    name: 'AnalysisCenter',
+    component: () => import('../components/Layout.vue'),
+    meta: { title: '税务数据分析中心' },
+    children: [
+      {
+        path: '',
+        name: 'AnalysisDashboard',
+        component: () => import('../views/analysis/AnalysisDashboard.vue'),
+        meta: { title: '数据分析中心' }
+      },
+      {
+        path: 'report',
+        name: 'TaxReport',
+        component: () => import('../views/analysis/TaxReport.vue'),
+        meta: { title: '税负分析报告' }
+      }
+    ]
+  },
+  {
+    path: '/admin/dashboard',
+    name: 'AdminDashboard',
+    component: () => import('../components/Layout.vue'),
+    meta: { title: '平台数据大屏', requiresAdmin: true },
+    children: [
+      {
+        path: '',
+        component: () => import('../views/admin/AdminDashboard.vue')
+      }
+    ]
+  },
+  {
+    path: '/admin/income-analysis',
+    name: 'IncomeAnalysis',
+    component: () => import('../components/Layout.vue'),
+    meta: { title: '收入分布分析', requiresAdmin: true },
+    children: [
+      {
+        path: '',
+        component: () => import('../views/admin/IncomeAnalysis.vue')
+      }
+    ]
+  },
+  {
+    path: '/admin/behavior-analysis',
+    name: 'BehaviorAnalysis',
+    component: () => import('../components/Layout.vue'),
+    meta: { title: '用户行为分析', requiresAdmin: true },
+    children: [
+      {
+        path: '',
+        component: () => import('../views/admin/BehaviorAnalysis.vue')
+      }
+    ]
   }
 ]
 
