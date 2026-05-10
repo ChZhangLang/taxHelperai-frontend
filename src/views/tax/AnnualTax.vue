@@ -79,6 +79,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { taxRecordApi } from '../../api/taxRecord'
+import { messageApi } from '../../api/message'
 import { ElMessage } from 'element-plus'
 import { Warning, SuccessFilled } from '@element-plus/icons-vue'
 
@@ -100,6 +101,18 @@ const doSettlement = async () => {
   try {
     const res = await taxRecordApi.getAnnualSettlement(selectedYear.value)
     settlementResult.value = res
+    
+    try {
+      await messageApi.triggerAnnualMessages({
+        totalIncome: res.totalIncome,
+        totalTax: res.totalPaidTax,
+        taxPayable: res.settlementAmount
+      })
+      console.log('年度消息生成成功')
+    } catch (msgError) {
+      console.warn('年度消息生成失败:', msgError)
+    }
+    
     ElMessage.success('汇算完成')
   } catch (error) {
     ElMessage.error('汇算失败：' + (error.message || '请确认年度有计税记录'))

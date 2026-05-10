@@ -156,14 +156,15 @@ const routes = [
     ]
   },
   {
-    path: '/admin/behavior-analysis',
-    name: 'BehaviorAnalysis',
+    path: '/message',
+    name: 'MessageCenter',
     component: () => import('../components/Layout.vue'),
-    meta: { title: '用户行为分析', requiresAdmin: true },
+    meta: { title: '消息中心' },
     children: [
       {
         path: '',
-        component: () => import('../views/admin/BehaviorAnalysis.vue')
+        component: () => import('../views/message/MessageCenter.vue'),
+        meta: { title: '消息中心' }
       }
     ]
   }

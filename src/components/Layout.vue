@@ -35,6 +35,11 @@
             <el-icon><Document /></el-icon>
             <span>公众服务</span>
           </el-menu-item>
+          <el-menu-item index="/message">
+            <el-icon><Bell /></el-icon>
+            <span>消息中心</span>
+            <el-badge v-if="unreadCount > 0" :value="unreadCount" class="badge" />
+          </el-menu-item>
         </template>
         
         <!-- 管理员菜单 -->
@@ -71,9 +76,10 @@
             <el-icon><PieChart /></el-icon>
             <span>收入分析</span>
           </el-menu-item>
-          <el-menu-item index="/admin/behavior-analysis">
-            <el-icon><DataAnalysis /></el-icon>
-            <span>行为分析</span>
+          <el-menu-item index="/message">
+            <el-icon><Bell /></el-icon>
+            <span>消息中心</span>
+            <el-badge v-if="unreadCount > 0" :value="unreadCount" class="badge" />
           </el-menu-item>
         </template>
       </el-menu>
@@ -117,15 +123,17 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { Document, List, DataAnalysis, User, UserFilled, ArrowDown, Menu, Operation, PieChart } from '@element-plus/icons-vue'
+import { Document, List, DataAnalysis, User, UserFilled, ArrowDown, Menu, Operation, PieChart, Bell } from '@element-plus/icons-vue'
 import { useUserStore } from '../stores/user'
 import { userApi } from '../api/user'
+import { messageApi } from '../api/message'
 import { ElMessage, ElMessageBox } from 'element-plus'
 
 const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const sidebarCollapsed = ref(false)
+const unreadCount = ref(0)
 
 // 计算当前激活的菜单
 const activeMenu = computed(() => {
@@ -182,6 +190,7 @@ const toggleSidebar = () => {
 // 挂载时获取用户信息
 onMounted(() => {
   getUserInfo()
+  getUnreadCount()
 })
 
 // 获取用户信息
@@ -201,6 +210,16 @@ const getUserInfo = async () => {
     userStore.setUserInfo(userInfo)
   } catch (error) {
     console.error('获取用户信息失败:', error)
+  }
+}
+
+// 获取未读消息数量
+const getUnreadCount = async () => {
+  try {
+    const res = await messageApi.getUnreadCount()
+    unreadCount.value = res.unreadCount || 0
+  } catch (error) {
+    console.error('获取未读消息数量失败:', error)
   }
 }
 </script>
@@ -266,6 +285,21 @@ const getUserInfo = async () => {
   background-color: #3498db;
   color: #fff;
   box-shadow: 0 2px 8px rgba(52, 152, 219, 0.4);
+}
+
+/* 消息徽章 */
+.el-menu-vertical-demo .badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: #e74c3c;
+  color: #fff;
+  font-size: 10px;
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  border-radius: 8px;
+  padding: 0 4px;
 }
 
 /* 右侧主内容区 */

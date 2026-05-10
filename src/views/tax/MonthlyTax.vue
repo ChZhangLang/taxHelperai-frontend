@@ -94,6 +94,7 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { taxRecordApi } from '../../api/taxRecord'
+import { messageApi } from '../../api/message'
 import taxSpecialDeductApi from '../../api/taxSpecialDeduct'
 import { ElMessage } from 'element-plus'
 
@@ -153,6 +154,29 @@ const fetchCumulativeData = async () => {
   }
 }
 
+const fetchLastMonthData = async () => {
+  try {
+    let lastYear = taxForm.value.year
+    let lastMonth = taxForm.value.month - 1
+    if (lastMonth < 1) {
+      lastMonth = 12
+      lastYear = lastYear - 1
+    }
+    const res = await taxRecordApi.getTaxRecordList({
+      pageNum: 1,
+      pageSize: 1,
+      year: lastYear,
+      month: lastMonth
+    })
+    if (res.records && res.records.length > 0) {
+      return res.records[0]
+    }
+  } catch (error) {
+    console.warn('获取上月数据失败:', error)
+  }
+  return null
+}
+
 const fetchDeductionAmount = async () => {
   try {
     const res = await taxSpecialDeductApi.getDeductAmount(taxForm.value.year, taxForm.value.month)
@@ -208,6 +232,19 @@ const calculateTax = async () => {
           afterTaxIncome: res.afterTaxIncome,
           cumulativeIncome: res.cumulativeIncome,
           cumulativeTax: res.cumulativeTax
+        }
+        
+        try {
+          const lastMonthData = await fetchLastMonthData()
+          await messageApi.triggerMonthlyMessages({
+            income: taxForm.value.income,
+            lastMonthIncome: lastMonthData ? lastMonthData.income : null,
+            tax: res.taxAmount,
+            lastMonthTax: lastMonthData ? lastMonthData.taxAmount : null
+          })
+          console.log('月度消息生成成功')
+        } catch (msgError) {
+          console.warn('月度消息生成失败:', msgError)
         }
         
         fetchCumulativeData()
