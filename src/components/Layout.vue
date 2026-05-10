@@ -67,10 +67,6 @@
             <el-icon><List /></el-icon>
             <span>申报指引</span>
           </el-menu-item>
-          <el-menu-item index="/admin/dashboard">
-            <el-icon><DataAnalysis /></el-icon>
-            <span>数据大屏</span>
-          </el-menu-item>
           <el-menu-item index="/admin/income-analysis">
             <el-icon><PieChart /></el-icon>
             <span>收入分析</span>

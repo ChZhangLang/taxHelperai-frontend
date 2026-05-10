@@ -144,18 +144,6 @@ const routes = [
     ]
   },
   {
-    path: '/admin/dashboard',
-    name: 'AdminDashboard',
-    component: () => import('../components/Layout.vue'),
-    meta: { title: '平台数据大屏', requiresAdmin: true },
-    children: [
-      {
-        path: '',
-        component: () => import('../views/admin/AdminDashboard.vue')
-      }
-    ]
-  },
-  {
     path: '/admin/income-analysis',
     name: 'IncomeAnalysis',
     component: () => import('../components/Layout.vue'),

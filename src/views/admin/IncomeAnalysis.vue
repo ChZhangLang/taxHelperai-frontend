@@ -37,12 +37,6 @@
     <div class="charts-row">
       <div class="chart-container">
         <div class="chart-header">
-          <h3>城市纳税排行</h3>
-        </div>
-        <div ref="cityChart" class="chart"></div>
-      </div>
-      <div class="chart-container">
-        <div class="chart-header">
           <h3>收入与纳税关系</h3>
         </div>
         <div ref="scatterChart" class="chart"></div>
@@ -69,11 +63,9 @@ import * as echarts from 'echarts'
 
 const platformStats = ref(null)
 const incomeDistribution = ref([])
-const cityTaxStats = ref([])
 
 const incomeDistChart = ref(null)
 const incomePieChart = ref(null)
-const cityChart = ref(null)
 const scatterChart = ref(null)
 
 let chartInstances = []
@@ -94,19 +86,16 @@ const formatEstimatedTax = (row) => {
 
 const loadData = async () => {
   try {
-    const [statsRes, incomeRes, cityRes] = await Promise.all([
+    const [statsRes, incomeRes] = await Promise.all([
       fetch('/api/analysis/platform/stats'),
-      fetch('/api/analysis/platform/income-distribution'),
-      fetch('/api/analysis/platform/city-tax')
+      fetch('/api/analysis/platform/income-distribution')
     ])
     
     const statsData = await statsRes.json()
     const incomeData = await incomeRes.json()
-    const cityData = await cityRes.json()
     
     if (statsData.code === 0) platformStats.value = statsData.data
     if (incomeData.code === 0) incomeDistribution.value = incomeData.data
-    if (cityData.code === 0) cityTaxStats.value = cityData.data
     
     renderCharts()
   } catch (error) {
@@ -157,52 +146,59 @@ const renderCharts = () => {
     }]
   })
   
-  const cityChartInstance = echarts.init(cityChart.value)
-  chartInstances.push(cityChartInstance)
-  const cities = cityTaxStats.value.slice(0, 10).map(item => item.city)
-  const taxes = cityTaxStats.value.slice(0, 10).map(item => parseFloat(item.totalTax) / 10000)
-  
-  cityChartInstance.setOption({
-    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
-    xAxis: { type: 'value', axisLabel: { formatter: '{value}万' } },
-    yAxis: { type: 'category', data: cities.reverse() },
-    series: [{
-      type: 'bar',
-      data: taxes.reverse(),
-      itemStyle: {
-        color: new echarts.graphic.LinearGradient(0, 0, 1, 0, [
-          { offset: 0, color: '#10B981' },
-          { offset: 1, color: '#34D399' }
-        ]),
-        borderRadius: [0, 6, 6, 0]
-      }
-    }]
-  })
-  
   const scatterChartInstance = echarts.init(scatterChart.value)
   chartInstances.push(scatterChartInstance)
-  const scatterData = ranges.map((range, index) => ({
-    value: [counts[index], proportions[index] * 10],
-    name: range
-  }))
   
-  scatterChartInstance.setOption({
-    tooltip: { trigger: 'item', formatter: '{b}: {c[0]}人, 占比{c[1]}%' },
-    grid: { left: '3%', right: '4%', bottom: '3%', containLabel: true },
-    xAxis: { type: 'value', name: '人数' },
-    yAxis: { type: 'value', name: '占比(×10)' },
+  console.log('scatterChart.value:', scatterChart.value)
+  
+  const testData = [
+    [1, 20],
+    [2, 40],
+    [2.15, 40]
+  ]
+
+  const option = {
+    tooltip: {
+      trigger: 'item'
+    },
+    grid: {
+      left: '10%',
+      right: '10%',
+      bottom: '15%',
+      top: '10%',
+      containLabel: true
+    },
+    xAxis: {
+      type: 'value',
+      show: true,
+      axisLine: { show: true },
+      axisTick: { show: true },
+      axisLabel: { show: true }
+    },
+    yAxis: {
+      type: 'value',
+      show: true,
+      axisLine: { show: true },
+      axisTick: { show: true },
+      axisLabel: { show: true }
+    },
     series: [{
+      name: '收入与纳税关系',
       type: 'scatter',
-      data: scatterData,
-      symbolSize: data => data.value[0] / 5,
+      symbol: 'circle',
+      symbolSize: 20,
+      data: testData,
+      z: 10,
       itemStyle: {
         color: '#F59E0B',
-        shadowBlur: 10,
-        shadowColor: 'rgba(245, 158, 11, 0.5)'
+        opacity: 1
       }
     }]
-  })
+  }
+  
+  console.log('scatter option:', option)
+  scatterChartInstance.setOption(option)
+  scatterChartInstance.resize()
 }
 
 const handleResize = () => {
