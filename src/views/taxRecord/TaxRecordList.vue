@@ -109,13 +109,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useFormDataStore } from '../../stores/formData'
 import { taxRecordApi } from '../../api/taxRecord'
 import { calcTypeMap, formatDate, downloadFile } from '../../utils/common'
 import { ElMessage, ElMessageBox, ElLoading } from 'element-plus'
 import { useUserStore } from '../../stores/user'
 
 const userStore = useUserStore()
+const formDataStore = useFormDataStore()
 const loading = ref(false)
 const exportLoading = ref(false)
 const taxRecordList = ref([])
@@ -125,11 +127,9 @@ const isAdmin = computed(() => {
   return userStore.userInfo.userRole === 'admin'
 })
 
-// 筛选表单
+// 筛选表单 - 从 store 加载
 const filterForm = ref({
-  type: '',
-  year: null,
-  month: null
+  ...formDataStore.taxRecord.filterForm
 })
 
 // 年份选项
@@ -142,10 +142,26 @@ const yearOptions = computed(() => {
   return years
 })
 
-// 分页参数
-const currentPage = ref(1)
-const pageSize = ref(10)
+// 分页参数 - 从 store 加载
+const currentPage = ref(formDataStore.taxRecord.pagination.currentPage)
+const pageSize = ref(formDataStore.taxRecord.pagination.pageSize)
 const total = ref(0)
+
+// 监听筛选表单变化
+watch(filterForm, (newVal) => {
+  formDataStore.updateTaxRecord({
+    filterForm: newVal,
+    pagination: { currentPage: currentPage.value, pageSize: pageSize.value }
+  })
+}, { deep: true })
+
+// 监听分页变化
+watch([currentPage, pageSize], () => {
+  formDataStore.updateTaxRecord({
+    filterForm: filterForm.value,
+    pagination: { currentPage: currentPage.value, pageSize: pageSize.value }
+  })
+})
 
 // 弹窗相关
 const dialogVisible = ref(false)

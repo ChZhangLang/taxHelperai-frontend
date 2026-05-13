@@ -93,12 +93,14 @@
 <script setup>
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
+import { useFormDataStore } from '../../stores/formData'
 import { taxRecordApi } from '../../api/taxRecord'
 import { messageApi } from '../../api/message'
 import taxSpecialDeductApi from '../../api/taxSpecialDeduct'
 import { ElMessage } from 'element-plus'
 
 const router = useRouter()
+const formDataStore = useFormDataStore()
 const taxFormRef = ref(null)
 const loading = ref(false)
 const currentDeductionAmount = ref(0)
@@ -112,12 +114,18 @@ const years = computed(() => {
   return yearList
 })
 
+// 使用 store 中的表单数据
 const taxForm = ref({
-  year: currentYear,
-  month: new Date().getMonth() + 1,
-  income: '',
-  insurance: 0
+  year: formDataStore.monthlyTax.year || currentYear,
+  month: formDataStore.monthlyTax.month || (new Date().getMonth() + 1),
+  income: formDataStore.monthlyTax.income || '',
+  insurance: formDataStore.monthlyTax.insurance || 0
 })
+
+// 监听表单变化，自动保存到 store
+watch(taxForm, (newVal) => {
+  formDataStore.updateMonthlyTax(newVal)
+}, { deep: true })
 
 const cumulativeData = ref({
   cumulativeIncome: 0,

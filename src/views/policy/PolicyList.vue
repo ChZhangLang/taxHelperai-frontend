@@ -166,7 +166,8 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useFormDataStore } from '../../stores/formData'
 import { useRouter } from 'vue-router'
 import { policyApi } from '../../api/policy'
 import { policyTypeMap, formatDate } from '../../utils/common'
@@ -175,6 +176,7 @@ import { useUserStore } from '../../stores/user'
 
 const router = useRouter()
 const userStore = useUserStore()
+const formDataStore = useFormDataStore()
 const loading = ref(false)
 const syncLoading = ref(false)
 const policyList = ref([])
@@ -184,18 +186,33 @@ const isAdmin = computed(() => {
   return userStore.userInfo.userRole === 'admin'
 })
 
-// 搜索表单
+// 搜索表单 - 从 store 加载
 const searchForm = ref({
-  type: '',
-  keyword: ''
+  ...formDataStore.policy.searchForm
 })
 
-// 分页参数
+// 分页参数 - 从 store 加载
 const pagination = ref({
-  currentPage: 1,
-  pageSize: 10,
+  currentPage: formDataStore.policy.pagination.currentPage,
+  pageSize: formDataStore.policy.pagination.pageSize,
   total: 0
 })
+
+// 监听搜索表单变化
+watch(searchForm, (newVal) => {
+  formDataStore.updatePolicy({
+    searchForm: newVal,
+    pagination: pagination.value
+  })
+}, { deep: true })
+
+// 监听分页变化
+watch(pagination, (newVal) => {
+  formDataStore.updatePolicy({
+    searchForm: searchForm.value,
+    pagination: { currentPage: newVal.currentPage, pageSize: newVal.pageSize }
+  })
+}, { deep: true })
 
 // 弹窗相关
 const dialogVisible = ref(false)

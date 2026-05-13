@@ -90,21 +90,26 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import { useFormDataStore } from '../../stores/formData'
 import { policyApi } from '../../api/policy'
 import { guideApi } from '../../api/guide'
 import { ElMessage } from 'element-plus'
 
+const formDataStore = useFormDataStore()
 const loading = ref(false)
 const policyList = ref([])
 const guideFormRef = ref(null)
+// 从 store 加载表单数据
 const guideForm = ref({
-  policyId: '',
-  steps: '',
-  tips: '',
-  materials: ''
+  ...formDataStore.guide
 })
 const guideInfo = ref(null)
+
+// 监听表单变化
+watch(guideForm, (newVal) => {
+  formDataStore.updateGuide(newVal)
+}, { deep: true })
 
 // 表单验证规则
 const guideRules = ref({

@@ -3,7 +3,14 @@
 </template>
 
 <script setup>
-// 根组件，用于渲染路由视图
+import { onMounted } from 'vue'
+import { useFormDataStore } from './stores/formData'
+
+// 初始化表单数据存储
+onMounted(() => {
+  const formDataStore = useFormDataStore()
+  formDataStore.init()
+})
 </script>
 
 <style>

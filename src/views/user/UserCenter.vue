@@ -256,13 +256,15 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useUserStore } from '../../stores/user'
+import { useFormDataStore } from '../../stores/formData'
 import { userApi } from '../../api/user'
 import { ElMessage } from 'element-plus'
 import Empty from '../../components/Empty.vue'
 
 const userStore = useUserStore()
+const formDataStore = useFormDataStore()
 const loading = ref(false)
 const userInfo = ref({
   id: '',
@@ -293,6 +295,8 @@ const showFamilyAddForm = ref(false)
 const familyMemberList = ref([])
 const familyLoading = ref(false)
 const familyFormRef = ref(null)
+// 从 store 初始化表单数据
+const savedFamilyForm = formDataStore.specialDeduct.elderSupport || {}
 const familyForm = ref({
   relationship: '',
   idCardType: '居民身份证',
@@ -301,6 +305,11 @@ const familyForm = ref({
   nationality: '中华人民共和国',
   birthDate: ''
 })
+
+// 监听家属表单变化
+watch(familyForm, (newVal) => {
+  formDataStore.updateSpecialDeduct('elderSupport', newVal)
+}, { deep: true })
 
 const familyRules = ref({
   relationship: [

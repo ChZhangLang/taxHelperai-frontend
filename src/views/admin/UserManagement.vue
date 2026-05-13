@@ -113,27 +113,44 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
+import { useFormDataStore } from '../../stores/formData'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { userApi } from '../../api/user'
 
+const formDataStore = useFormDataStore()
 const userList = ref([])
 const loading = ref(false)
 const dialogVisible = ref(false)
 const userFormRef = ref(null)
 
-// 搜索表单
+// 搜索表单 - 从 store 加载
 const searchForm = ref({
-  userAccount: '',
-  userRole: ''
+  ...formDataStore.userManagement.searchForm
 })
 
-// 分页信息
+// 分页信息 - 从 store 加载
 const pagination = ref({
-  currentPage: 1,
-  pageSize: 10,
+  currentPage: formDataStore.userManagement.pagination.currentPage,
+  pageSize: formDataStore.userManagement.pagination.pageSize,
   total: 0
 })
+
+// 监听搜索表单变化
+watch(searchForm, (newVal) => {
+  formDataStore.updateUserManagement({
+    searchForm: newVal,
+    pagination: pagination.value
+  })
+}, { deep: true })
+
+// 监听分页变化
+watch(pagination, (newVal) => {
+  formDataStore.updateUserManagement({
+    searchForm: searchForm.value,
+    pagination: { currentPage: newVal.currentPage, pageSize: newVal.pageSize }
+  })
+}, { deep: true })
 
 // 编辑表单
 const editForm = ref({

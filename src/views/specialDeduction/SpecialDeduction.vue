@@ -310,11 +310,13 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted } from 'vue'
+import { ref, reactive, onMounted, watch } from 'vue'
+import { useFormDataStore } from '../../stores/formData'
 import { ElMessage } from 'element-plus'
 import taxSpecialDeductApi from '../../api/taxSpecialDeduct'
 import messageApi from '../../api/message'
 
+const formDataStore = useFormDataStore()
 const activeTab = ref('children')
 const currentDeductionAmount = ref(0)
 const queryDate = ref(new Date())
@@ -324,57 +326,76 @@ const availableYears = ref([2024, 2025, 2026, 2027, 2028])
 const filingRecords = ref([])
 const totalDeductionAmount = ref(0)
 
-const deductionForm = reactive({
-  children: {
-    childCount: 1,
-    educationStages: [],
-    childName: '',
-    isShared: 0,
-    sharedRatio: 100,
-    startDate: '',
-    endDate: ''
-  },
-  education: {
-    educationType: '',
-    educationName: '',
-    institutionName: '',
-    certificateNo: '',
-    startDate: '',
-    endDate: ''
-  },
-  medical: {
-    patientName: '',
-    patientRelation: '',
-    totalMedicalExpense: 0,
-    insuranceReimburse: 0,
-    selfPayExpense: 0,
-    year: ''
-  },
-  housingLoan: {
-    houseAddress: '',
-    isFirstHouse: 1,
-    loanBank: '',
-    loanStartDate: '',
-    totalMonths: 240,
-    startDate: '',
-    endDate: ''
-  },
-  housingRent: {
-    rentAddress: '',
-    cityLevel: '',
-    hasHouseInCity: 0,
-    monthlyRent: 0,
-    startDate: '',
-    endDate: ''
-  },
-  elderly: {
-    elderName: '',
-    elderAge: 60,
-    isOnlyChild: 1,
-    sharedRatio: 50,
-    startDate: ''
+// 从 store 初始化表单数据
+const initFormFromStore = () => {
+  const saved = formDataStore.specialDeduct || {}
+  return {
+    children: {
+      childCount: saved.childEducation?.childCount || 1,
+      educationStages: saved.childEducation?.educationStages || [],
+      childName: saved.childEducation?.childName || '',
+      isShared: saved.childEducation?.isShared || 0,
+      sharedRatio: saved.childEducation?.sharedRatio || 100,
+      startDate: saved.childEducation?.startDate || '',
+      endDate: saved.childEducation?.endDate || ''
+    },
+    education: {
+      educationType: saved.continueEducation?.educationType || '',
+      educationName: saved.continueEducation?.educationName || '',
+      institutionName: saved.continueEducation?.institutionName || '',
+      certificateNo: saved.continueEducation?.certificateNo || '',
+      startDate: saved.continueEducation?.startDate || '',
+      endDate: saved.continueEducation?.endDate || ''
+    },
+    medical: {
+      patientName: saved.seriousIllness?.patientName || '',
+      patientRelation: saved.seriousIllness?.patientRelation || '',
+      totalMedicalExpense: saved.seriousIllness?.totalMedicalExpense || 0,
+      insuranceReimburse: saved.seriousIllness?.insuranceReimburse || 0,
+      selfPayExpense: saved.seriousIllness?.selfPayExpense || 0,
+      year: saved.seriousIllness?.year || ''
+    },
+    housingLoan: {
+      houseAddress: saved.houseLoan?.houseAddress || '',
+      isFirstHouse: saved.houseLoan?.isFirstHouse || 1,
+      loanBank: saved.houseLoan?.loanBank || '',
+      loanStartDate: saved.houseLoan?.loanStartDate || '',
+      totalMonths: saved.houseLoan?.totalMonths || 240,
+      startDate: saved.houseLoan?.startDate || '',
+      endDate: saved.houseLoan?.endDate || ''
+    },
+    housingRent: {
+      rentAddress: saved.houseRent?.rentAddress || '',
+      cityLevel: saved.houseRent?.cityLevel || '',
+      hasHouseInCity: saved.houseRent?.hasHouseInCity || 0,
+      monthlyRent: saved.houseRent?.monthlyRent || 0,
+      startDate: saved.houseRent?.startDate || '',
+      endDate: saved.houseRent?.endDate || ''
+    },
+    elderly: {
+      elderName: saved.elderSupport?.elderName || '',
+      elderAge: saved.elderSupport?.elderAge || 60,
+      isOnlyChild: saved.elderSupport?.isOnlyChild || 1,
+      sharedRatio: saved.elderSupport?.sharedRatio || 50,
+      startDate: saved.elderSupport?.startDate || ''
+    }
   }
-})
+}
+
+const deductionForm = reactive(initFormFromStore())
+
+// 监听表单变化，自动保存到 store
+const saveFormToStore = () => {
+  formDataStore.updateSpecialDeduct('childEducation', deductionForm.children)
+  formDataStore.updateSpecialDeduct('continueEducation', deductionForm.education)
+  formDataStore.updateSpecialDeduct('seriousIllness', deductionForm.medical)
+  formDataStore.updateSpecialDeduct('houseLoan', deductionForm.housingLoan)
+  formDataStore.updateSpecialDeduct('houseRent', deductionForm.housingRent)
+  formDataStore.updateSpecialDeduct('elderSupport', deductionForm.elderly)
+}
+
+// 深度监听表单变化
+watch(deductionForm, saveFormToStore, { deep: true })
 
 const calculatedAmounts = reactive({
   children: 2000,
