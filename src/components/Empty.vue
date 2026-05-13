@@ -1,14 +1,6 @@
 <template>
   <div class="empty-container">
-    <el-empty
-      :description="{
-        style: {
-          fontSize: '16px',
-          color: '#999'
-        },
-        content: description
-      }"
-    >
+    <el-empty :description="description">
       <slot v-if="$slots.default"></slot>
     </el-empty>
   </div>

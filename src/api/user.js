@@ -46,5 +46,37 @@ export const userApi = {
   // 删除用户（管理员）
   deleteUser: (id) => {
     return service.post('/user/delete', { id })
+  },
+
+  // ========== 家属信息接口 ==========
+  // 获取家属列表
+  getFamilyMemberList: () => {
+    return service.get('/family-member/list')
+  },
+
+  // 添加家属信息
+  addFamilyMember: (data) => {
+    return service.post('/family-member/add', data)
+  },
+
+  // 删除家属信息
+  deleteFamilyMember: (id) => {
+    return service.post(`/family-member/delete?id=${id}`)
+  },
+
+  // ========== 银行卡信息接口 ==========
+  // 获取银行卡列表
+  getBankCardList: () => {
+    return service.get('/bank-card/list')
+  },
+
+  // 添加银行卡信息
+  addBankCard: (data) => {
+    return service.post('/bank-card/add', data)
+  },
+
+  // 删除银行卡信息
+  deleteBankCard: (id) => {
+    return service.post(`/bank-card/delete?id=${id}`)
   }
 }

@@ -13,12 +13,12 @@ const routes = [
   },
   {
     path: '/user',
-    name: 'UserCenter',
     component: () => import('../components/Layout.vue'),
     meta: { title: '用户中心' },
     children: [
       {
         path: '',
+        name: 'UserCenter',
         component: () => import('../views/user/UserCenter.vue')
       }
     ]
@@ -51,12 +51,12 @@ const routes = [
   },
   {
     path: '/special-deduction',
-    name: 'SpecialDeduction',
     component: () => import('../components/Layout.vue'),
     meta: { title: '专项附加扣除' },
     children: [
       {
         path: '',
+        name: 'SpecialDeduction',
         component: () => import('../views/specialDeduction/SpecialDeduction.vue')
       }
     ]
@@ -83,12 +83,12 @@ const routes = [
   },
   {
     path: '/policy',
-    name: 'PolicyList',
     component: () => import('../components/Layout.vue'),
     meta: { title: '公众服务' },
     children: [
       {
         path: '',
+        name: 'PolicyList',
         component: () => import('../views/policy/PolicyList.vue')
       },
       {
@@ -101,24 +101,24 @@ const routes = [
   },
   {
     path: '/guide',
-    name: 'GuideManage',
     component: () => import('../components/Layout.vue'),
     meta: { title: '申报指引' },
     children: [
       {
         path: '',
+        name: 'GuideManage',
         component: () => import('../views/guide/GuideManage.vue')
       }
     ]
   },
   {
     path: '/users',
-    name: 'UserManagement',
     component: () => import('../components/Layout.vue'),
     meta: { title: '用户管理' },
     children: [
       {
         path: '',
+        name: 'UserManagement',
         component: () => import('../views/admin/UserManagement.vue')
       }
     ]
@@ -145,24 +145,24 @@ const routes = [
   },
   {
     path: '/admin/income-analysis',
-    name: 'IncomeAnalysis',
     component: () => import('../components/Layout.vue'),
     meta: { title: '收入分布分析', requiresAdmin: true },
     children: [
       {
         path: '',
+        name: 'IncomeAnalysis',
         component: () => import('../views/admin/IncomeAnalysis.vue')
       }
     ]
   },
   {
     path: '/message',
-    name: 'MessageCenter',
     component: () => import('../components/Layout.vue'),
     meta: { title: '消息中心' },
     children: [
       {
         path: '',
+        name: 'MessageCenter',
         component: () => import('../views/message/MessageCenter.vue'),
         meta: { title: '消息中心' }
       }

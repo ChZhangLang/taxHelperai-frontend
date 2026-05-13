@@ -33,7 +33,7 @@
             v-model="guideForm.steps"
             type="textarea"
             rows="6"
-            placeholder='请输入JSON格式的申报步骤，例如：[{"step": 1, "content": "步骤内容"}]'
+            placeholder="请输入申报步骤，每步一行"
           />
         </el-form-item>
         <el-form-item label="易错点" prop="tips">
@@ -73,7 +73,9 @@
             <span>{{ getPolicyName(guideInfo.policyId) }}</span>
           </el-descriptions-item>
           <el-descriptions-item label="申报步骤">
-            <pre>{{ formatSteps(guideInfo.steps) }}</pre>
+            <ol class="steps-list">
+              <li v-for="(step, index) in guideInfo.steps.split('\n').filter(s => s.trim())" :key="index">{{ step }}</li>
+            </ol>
           </el-descriptions-item>
           <el-descriptions-item label="易错点">
             <p>{{ guideInfo.tips }}</p>
@@ -142,14 +144,6 @@ const handleSubmitGuide = async () => {
     if (valid) {
       loading.value = true
       try {
-        // 验证steps是否为有效的JSON
-        try {
-          JSON.parse(guideForm.value.steps)
-        } catch (error) {
-          ElMessage.error('申报步骤必须为有效的JSON格式')
-          return
-        }
-        
         await guideApi.addGuide(guideForm.value)
         ElMessage.success('提交申报指引成功')
         guideInfo.value = { ...guideForm.value }

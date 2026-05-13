@@ -14,7 +14,7 @@
           <el-input v-model="searchForm.userAccount" placeholder="请输入用户账号" />
         </el-form-item>
         <el-form-item label="用户角色">
-          <el-select v-model="searchForm.userRole" placeholder="请选择用户角色">
+          <el-select v-model="searchForm.userRole" placeholder="请选择用户角色" style="width: 150px">
             <el-option label="全部" value="" />
             <el-option label="管理员" value="admin" />
             <el-option label="普通用户" value="user" />

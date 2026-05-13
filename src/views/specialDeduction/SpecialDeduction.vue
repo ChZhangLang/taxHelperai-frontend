@@ -276,20 +276,36 @@
       </el-tabs>
     </el-card>
 
-    <div class="deduction-summary">
-      <div class="summary-card">
-        <span class="summary-label">选择查询年月：</span>
-        <el-date-picker
-          v-model="queryDate"
-          type="month"
-          placeholder="请选择年月"
-          @change="getCurrentDeductionAmount"
-          style="width: 180px; margin-right: 20px;"
-        />
-        <span class="summary-label">扣除总额：</span>
-        <span class="summary-value">¥{{ currentDeductionAmount.toFixed(2) }}</span>
+    <el-card shadow="hover" class="record-card">
+      <template #header>
+        <div class="record-header">
+          <span class="record-title">填报记录</span>
+          <div class="year-selector">
+            <span>选择查询年度：</span>
+            <el-select v-model="queryYear" @change="getFilingRecords" style="width: 120px;">
+              <el-option v-for="year in availableYears" :key="year" :label="year + '年'" :value="year" />
+            </el-select>
+          </div>
+        </div>
+      </template>
+      
+      <div v-if="filingRecords.length === 0" class="empty-records">
+        <div class="empty-icon">📋</div>
+        <p class="empty-text">暂无扣除信息</p>
       </div>
-    </div>
+      
+      <el-table v-else :data="filingRecords" border style="width: 100%;">
+        <el-table-column prop="deductTypeName" label="扣除项目" />
+        <el-table-column prop="amount" label="扣除金额" :formatter="formatAmount" />
+        <el-table-column prop="status" label="状态" :formatter="formatStatus" />
+        <el-table-column prop="startDate" label="生效时间" :formatter="formatEffectiveTime" />
+      </el-table>
+      
+      <div v-if="filingRecords.length > 0" class="total-row">
+        <span class="total-label">合计扣除金额：</span>
+        <span class="total-amount">¥{{ totalDeductionAmount.toFixed(2) }}</span>
+      </div>
+    </el-card>
   </div>
 </template>
 
@@ -297,10 +313,16 @@
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import taxSpecialDeductApi from '../../api/taxSpecialDeduct'
+import messageApi from '../../api/message'
 
 const activeTab = ref('children')
 const currentDeductionAmount = ref(0)
 const queryDate = ref(new Date())
+
+const queryYear = ref(new Date().getFullYear())
+const availableYears = ref([2024, 2025, 2026, 2027, 2028])
+const filingRecords = ref([])
+const totalDeductionAmount = ref(0)
 
 const deductionForm = reactive({
   children: {
@@ -408,6 +430,7 @@ const calculateElderlyAmount = () => {
 
 onMounted(() => {
   getCurrentDeductionAmount()
+  getFilingRecords()
 })
 
 const getCurrentDeductionAmount = async () => {
@@ -510,6 +533,15 @@ const saveDeduction = async (type) => {
     await apiMethod(data)
     ElMessage.success('保存成功')
     getCurrentDeductionAmount()
+    
+    // 触发专项附加扣除分析消息
+    try {
+      const taxYear = new Date().getFullYear()
+      await messageApi.triggerDeductMessages(taxYear)
+      console.log('专项附加扣除消息生成成功')
+    } catch (msgError) {
+      console.warn('专项附加扣除消息生成失败:', msgError)
+    }
   } catch (error) {
     console.error('保存失败:', error)
     ElMessage.error(error.response?.data?.message || '保存失败')
@@ -529,6 +561,53 @@ const resetForm = (type) => {
       form[key] = ''
     }
   })
+}
+
+const getFilingRecords = async () => {
+  try {
+    const res = await taxSpecialDeductApi.getFilingRecords(queryYear.value)
+    filingRecords.value = res || []
+    calculateTotalAmount()
+  } catch (error) {
+    console.error('获取填报记录失败:', error)
+    filingRecords.value = []
+    totalDeductionAmount.value = 0
+  }
+}
+
+const calculateTotalAmount = () => {
+  totalDeductionAmount.value = filingRecords.value.reduce((sum, record) => {
+    return sum + (record.amount || 0)
+  }, 0)
+}
+
+const formatAmount = (row, column) => {
+  return '¥' + (row.amount || 0).toFixed(2)
+}
+
+const formatStatus = (row, column) => {
+  const statusMap = {
+    '1': '已生效',
+    '0': '待审核',
+    '2': '已过期',
+    '-1': '已作废'
+  }
+  return statusMap[row.status] || row.status
+}
+
+const formatEffectiveTime = (row, column) => {
+  const startDate = row.startDate ? formatDate(row.startDate) : '-';
+  const endDate = row.endDate ? formatDate(row.endDate) : '至今';
+  return startDate + ' - ' + endDate;
+}
+
+const formatDate = (dateStr) => {
+  if (!dateStr) return '-';
+  const date = new Date(dateStr);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
 </script>
 
@@ -602,5 +681,87 @@ const resetForm = (type) => {
 .result-box .formula {
   font-size: 14px;
   color: #999;
+}
+
+.record-card {
+  margin-top: 20px;
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.record-title {
+  font-size: 16px;
+  font-weight: bold;
+  color: #333;
+}
+
+.year-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.year-selector span {
+  font-size: 14px;
+  color: #666;
+  white-space: nowrap;
+}
+
+.empty-records {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 0;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-text {
+  font-size: 14px;
+  color: #999;
+  margin: 0;
+}
+
+.total-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 20px;
+  background: #f9f9f9;
+  margin-top: 10px;
+  border-radius: 0 0 8px 8px;
+}
+
+.total-label {
+  font-size: 14px;
+  color: #666;
+}
+
+.total-amount {
+  font-size: 18px;
+  font-weight: bold;
+  color: #409eff;
+}
+
+@media (max-width: 768px) {
+  .record-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  
+  .total-row {
+    justify-content: center;
+  }
 }
 </style>

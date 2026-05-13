@@ -27,6 +27,9 @@ const taxSpecialDeductApi = {
   },
   getDeductAmount: (year, month) => {
     return service.get('/tax/special-deduct/amount', { params: { year, month } })
+  },
+  getFilingRecords: (year) => {
+    return service.get('/tax/special-deduct/records', { params: { year } })
   }
 }
 

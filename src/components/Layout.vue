@@ -76,6 +76,10 @@
             <el-icon><PieChart /></el-icon>
             <span>收入分析</span>
           </el-menu-item>
+          <el-menu-item index="/analysis">
+            <el-icon><DataAnalysis /></el-icon>
+            <span>数据分析中心</span>
+          </el-menu-item>
           <el-menu-item index="/message">
             <el-icon><Bell /></el-icon>
             <span>消息中心</span>
@@ -134,6 +138,16 @@ const route = useRoute()
 const userStore = useUserStore()
 const sidebarCollapsed = ref(false)
 const unreadCount = ref(0)
+
+// 提供刷新未读计数的方法供其他组件调用
+window.refreshUnreadCount = async () => {
+  try {
+    const res = await messageApi.getUnreadCount()
+    unreadCount.value = res.unreadCount || 0
+  } catch (error) {
+    console.error('获取未读消息数量失败:', error)
+  }
+}
 
 // 计算当前激活的菜单
 const activeMenu = computed(() => {

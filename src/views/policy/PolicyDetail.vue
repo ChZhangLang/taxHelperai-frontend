@@ -21,7 +21,7 @@
     </el-card>
     
     <!-- 申报指引（仅政策类型为3时显示） -->
-    <el-card class="guide-card" v-if="policyDetail.type === 3 && policyDetail.guide" style="margin-top: 20px;">
+    <el-card class="guide-card" v-if="policyDetail.type === 3 && policyDetail.guideList && policyDetail.guideList.length > 0" style="margin-top: 20px;">
       <template #header>
         <div class="card-header">
           <h3>申报指引</h3>
@@ -31,13 +31,15 @@
       <div class="guide-content">
         <el-descriptions :column="1">
           <el-descriptions-item label="申报步骤">
-            <pre>{{ formatSteps(policyDetail.guide.steps) }}</pre>
+            <ol class="steps-list">
+              <li v-for="(step, index) in policyDetail.guideList[0].steps.split('\n').filter(s => s.trim())" :key="index">{{ step }}</li>
+            </ol>
           </el-descriptions-item>
           <el-descriptions-item label="易错点">
-            <p>{{ policyDetail.guide.tips }}</p>
+            <p>{{ policyDetail.guideList[0].tips }}</p>
           </el-descriptions-item>
           <el-descriptions-item label="材料清单">
-            <p>{{ policyDetail.guide.materials }}</p>
+            <p>{{ policyDetail.guideList[0].materials }}</p>
           </el-descriptions-item>
         </el-descriptions>
       </div>
@@ -156,5 +158,20 @@ pre {
   font-family: 'Courier New', Courier, monospace;
   font-size: 14px;
   line-height: 1.5;
+}
+
+.steps-list {
+  margin: 0;
+  padding-left: 24px;
+}
+
+.steps-list li {
+  padding: 8px 0;
+  border-bottom: 1px dashed #e4e7ed;
+  line-height: 1.6;
+}
+
+.steps-list li:last-child {
+  border-bottom: none;
 }
 </style>

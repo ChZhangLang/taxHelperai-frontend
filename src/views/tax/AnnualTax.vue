@@ -69,7 +69,6 @@
       
       <div class="result-actions">
         <el-button type="primary" @click="saveSettlementRecord">保存汇算记录</el-button>
-        <el-button type="info" @click="goToMonthly">返回月度预扣</el-button>
       </div>
     </div>
   </div>
@@ -90,7 +89,7 @@ const settlementResult = ref(null)
 
 const currentYear = new Date().getFullYear()
 const availableYears = computed(() => {
-  return [currentYear - 1, currentYear - 2]
+  return [currentYear, currentYear - 1, currentYear - 2]
 })
 
 onMounted(() => {
@@ -113,6 +112,14 @@ const doSettlement = async () => {
       console.warn('年度消息生成失败:', msgError)
     }
     
+    // 触发风险预警消息
+    try {
+      await messageApi.triggerRiskMessages(selectedYear.value)
+      console.log('风险预警消息生成成功')
+    } catch (msgError) {
+      console.warn('风险预警消息生成失败:', msgError)
+    }
+    
     ElMessage.success('汇算完成')
   } catch (error) {
     ElMessage.error('汇算失败：' + (error.message || '请确认年度有计税记录'))
@@ -123,10 +130,6 @@ const doSettlement = async () => {
 
 const saveSettlementRecord = () => {
   ElMessage.success('汇算记录已保存')
-}
-
-const goToMonthly = () => {
-  router.push('/tax/monthly')
 }
 </script>
 

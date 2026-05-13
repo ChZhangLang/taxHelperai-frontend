@@ -4,7 +4,7 @@
     <div class="search-bar">
       <el-form :inline="true" :model="searchForm" class="search-form">
         <el-form-item label="政策类型">
-          <el-select v-model="searchForm.type" placeholder="请选择政策类型" clearable>
+          <el-select v-model="searchForm.type" placeholder="请选择政策类型" clearable style="width: 150px">
             <el-option label="全部" value="" />
             <el-option label="基础政策" value="1" />
             <el-option label="扣除标准" value="2" />
@@ -32,7 +32,11 @@
       style="width: 100%"
       border
     >
-      <el-table-column prop="id" label="ID" width="80" />
+      <el-table-column label="ID" width="80">
+        <template #default="scope">
+          {{ (pagination.currentPage - 1) * pagination.pageSize + scope.$index + 1 }}
+        </template>
+      </el-table-column>
       <el-table-column prop="title" label="政策标题" min-width="300" />
       <el-table-column prop="typeDesc" label="政策类型" width="120" />
       <el-table-column prop="createTime" label="创建时间" width="180">

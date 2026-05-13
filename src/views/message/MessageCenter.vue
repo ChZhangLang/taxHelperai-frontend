@@ -2,8 +2,8 @@
   <div class="message-center">
     <!-- 页面标题 -->
     <div class="page-header">
-      <h1>AI税务消息中心</h1>
-      <p class="subtitle">查看您的税务提醒、风险预警和AI建议</p>
+      <h1>消息中心</h1>
+      <p class="subtitle">查看您的税务提醒、风险预警和智能建议</p>
     </div>
 
     <!-- 筛选栏 -->
@@ -19,7 +19,7 @@
           <span v-if="filter.value === 'unread' && unreadCount > 0" class="badge">{{ unreadCount }}</span>
         </el-button>
       </el-button-group>
-      
+
       <div class="filter-actions">
         <el-button type="primary" size="small" @click="handleMarkAllRead" v-if="messageList.length > 0">
           <el-icon><PieChart /></el-icon>
@@ -40,7 +40,7 @@
         <div class="message-icon" :class="getMessageIconClass(message.messageType)">
           <component :is="getMessageIcon(message.messageType)" />
         </div>
-        
+
         <div class="message-content">
           <div class="message-header">
             <span class="title">{{ message.title }}</span>
@@ -48,15 +48,15 @@
               {{ message.messageLevelDesc }}
             </span>
           </div>
-          
+
           <p class="content" v-html="renderMarkdown(message.content)"></p>
-          
+
           <div class="message-footer">
             <span class="type-tag">{{ message.messageTypeDesc }}</span>
             <span class="time">{{ formatTime(message.createTime) }}</span>
           </div>
         </div>
-        
+
         <div class="message-actions">
           <el-button size="small" @click.stop="handleMarkRead(message.id)">
             {{ message.isRead ? '已读' : '标为已读' }}
@@ -97,10 +97,10 @@
           </span>
           <span class="type-tag">{{ currentMessage.messageTypeDesc }}</span>
         </div>
-        
+
         <h3 class="detail-title">{{ currentMessage.title }}</h3>
         <div class="detail-body" v-html="renderMarkdown(currentMessage.content)"></div>
-        
+
         <div class="detail-footer">
           <span>发送时间：{{ formatTime(currentMessage.createTime) }}</span>
           <span :class="['read-status', currentMessage.isRead ? 'read' : 'unread']">
@@ -113,10 +113,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { 
-  PieChart, Warning, SuccessFilled, DataAnalysis, Bell, Document 
+import {
+  PieChart, Warning, SuccessFilled, DataAnalysis, Bell, Document
 } from '@element-plus/icons-vue'
 import { messageApi } from '../../api/message'
 import { ElMessage } from 'element-plus'
@@ -129,7 +129,7 @@ const filterOptions = [
   { label: '全部消息', value: 'all' },
   { label: '未读消息', value: 'unread' },
   { label: '风险提醒', value: 'RISK' },
-  { label: 'AI建议', value: 'AI_ADVICE' }
+  { label: '智能建议', value: 'AI_ADVICE' }
 ]
 
 // 状态
@@ -215,13 +215,13 @@ const getQueryParams = () => {
     pageNum: pagination.value.pageNum,
     pageSize: pagination.value.pageSize
   }
-  
+
   if (activeFilter.value === 'unread') {
     params.isRead = 0
   } else if (activeFilter.value === 'RISK' || activeFilter.value === 'AI_ADVICE') {
     params.messageType = activeFilter.value
   }
-  
+
   return params
 }
 
@@ -247,6 +247,13 @@ const loadUnreadCount = async () => {
   }
 }
 
+// 同步刷新侧边栏未读计数
+const syncSidebarCount = async () => {
+  if (window.refreshUnreadCount) {
+    await window.refreshUnreadCount()
+  }
+}
+
 // 查看详情
 const handleViewDetail = async (message) => {
   try {
@@ -254,6 +261,7 @@ const handleViewDetail = async (message) => {
     currentMessage.value = response
     showDetail.value = true
     loadUnreadCount()
+    await syncSidebarCount()
   } catch (error) {
     console.error('获取消息详情失败:', error)
   }
@@ -268,6 +276,7 @@ const handleMarkRead = async (messageId) => {
       message.isRead = true
     }
     loadUnreadCount()
+    await syncSidebarCount()
     ElMessage.success('已标记为已读')
   } catch (error) {
     ElMessage.error('操作失败')
@@ -280,6 +289,7 @@ const handleMarkAllRead = async () => {
     await messageApi.markAllAsRead()
     messageList.value.forEach(m => m.isRead = true)
     unreadCount.value = 0
+    await syncSidebarCount()
     ElMessage.success('已全部标记为已读')
   } catch (error) {
     ElMessage.error('操作失败')
@@ -311,7 +321,6 @@ const handleFilterChange = () => {
 }
 
 // 监听筛选变化
-import { watch } from 'vue'
 watch(activeFilter, handleFilterChange)
 
 // 初始化
@@ -571,11 +580,11 @@ onMounted(() => {
   .message-card {
     flex-direction: column;
   }
-  
+
   .message-icon {
     margin-bottom: 12px;
   }
-  
+
   .message-actions {
     flex-direction: row;
     margin-left: 0;

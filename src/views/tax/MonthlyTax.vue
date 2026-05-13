@@ -236,15 +236,18 @@ const calculateTax = async () => {
         
         try {
           const lastMonthData = await fetchLastMonthData()
-          await messageApi.triggerMonthlyMessages({
+          console.log('上月数据:', lastMonthData)
+          const monthlyData = {
             income: taxForm.value.income,
-            lastMonthIncome: lastMonthData ? lastMonthData.income : null,
+            lastMonthIncome: lastMonthData && lastMonthData.income ? lastMonthData.income : null,
             tax: res.taxAmount,
-            lastMonthTax: lastMonthData ? lastMonthData.taxAmount : null
-          })
-          console.log('月度消息生成成功')
+            lastMonthTax: lastMonthData && lastMonthData.taxAmount ? lastMonthData.taxAmount : null
+          }
+          console.log('发送月度消息数据:', monthlyData)
+          const msgRes = await messageApi.triggerMonthlyMessages(monthlyData)
+          console.log('月度消息生成成功:', msgRes)
         } catch (msgError) {
-          console.warn('月度消息生成失败:', msgError)
+          console.error('月度消息生成失败:', msgError)
         }
         
         fetchCumulativeData()

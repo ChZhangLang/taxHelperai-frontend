@@ -68,7 +68,10 @@
           <span>年度对比</span>
         </div>
         <div class="comparison-chart">
-          <div ref="comparisonChart" class="chart"></div>
+          <div v-if="hasComparisonData" ref="comparisonChart" class="chart"></div>
+          <div v-else class="no-data">
+            <p>暂无上年数据，无法进行年度对比</p>
+          </div>
         </div>
       </div>
 
@@ -92,9 +95,10 @@
 </template>
 
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import * as echarts from 'echarts'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 
 const router = useRouter()
 const selectedYear = ref(2026)
@@ -102,6 +106,14 @@ const report = ref(null)
 
 const comparisonChart = ref(null)
 let chartInstance = null
+
+// 判断是否有上年数据用于对比
+const hasComparisonData = computed(() => {
+  if (!report.value) return false
+  const lastYearIncome = parseFloat(report.value.lastYearIncome) || 0
+  const lastYearTax = parseFloat(report.value.lastYearTax) || 0
+  return lastYearIncome > 0 || lastYearTax > 0
+})
 
 const formatMoney = (value) => {
   if (!value) return '0.00'
@@ -142,6 +154,12 @@ const loadReport = async () => {
 }
 
 const renderComparisonChart = () => {
+  if (!hasComparisonData.value) return
+  
+  if (!chartInstance && comparisonChart.value) {
+    chartInstance = echarts.init(comparisonChart.value)
+  }
+  
   if (!chartInstance || !report.value) return
   
   chartInstance.setOption({
@@ -389,6 +407,20 @@ onUnmounted(() => {
 
 .chart {
   height: 300px;
+}
+
+.no-data {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  background: #fafafa;
+  border-radius: 8px;
+}
+
+.no-data p {
+  color: #909399;
+  font-size: 14px;
 }
 
 .action-buttons {
